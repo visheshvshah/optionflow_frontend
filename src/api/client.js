@@ -9,9 +9,15 @@ const api = axios.create({
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('optionflow_token');
-  if (token && config.headers) {
-    config.headers.Authorization = `Bearer ${token}`;
+  console.log('API request config before auth:', config);
+  if (config.headers) {
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    } else {
+      console.log('No auth token found in localStorage for API request');
+    }
   }
+  console.log('API request config after auth:', config);
   return config;
 });
 

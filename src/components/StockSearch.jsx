@@ -57,7 +57,16 @@ export default function StockSearch({ value, onChange, onStockSelect }) {
     if (onStockSelect) {
       try {
         setLoading(true);
+        console.log('Fetching price for:', selectedStock.ticker);
+        const token = localStorage.getItem('optionflow_token');
+        console.log('Auth token present:', Boolean(token));
+        if (!token) {
+          throw new Error('[ERROR] NO_AUTH_TOKEN — Login required to fetch price');
+        }
+
         const response = await fetchStockPrice(selectedStock.ticker);
+
+        console.log('Price response:', response.data);
         const livePrice = response?.data?.price;
         if (typeof livePrice !== "number") {
           throw new Error("INVALID_PRICE_DATA");
@@ -65,6 +74,7 @@ export default function StockSearch({ value, onChange, onStockSelect }) {
         const note = response?.data?.note || "";
         onStockSelect(selectedStock.ticker, selectedStock.name, livePrice, note);
       } catch (fetchError) {
+        console.log('Fetch error:', fetchError.response?.data, fetchError.message);
         setError(
           fetchError?.response?.data?.detail || fetchError.message || "ERR: FETCH_PRICE_FAILED"
         );
